@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>港驾预习本 - 香港新手行前路线与泊车攻略</title>
+    <!-- iOS Web App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="港驾预习本">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* iOS Native Font & Smooth Scrolling */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Inter", sans-serif;
+            background-color: #E5E5EA;
+            -webkit-tap-highlight-color: transparent;
+            color: #1C1C1E;
+        }
+        /* Hide scrollbars for horizontal pill lists */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Frosted glass effect */
+        .ios-glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        /* Subtle card shadow */
+        .ios-card {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04), 0 0 1px rgba(0, 0, 0, 0.08);
+        }
+        /* Safe area padding for iPhone home indicator */
+        .pb-safe {
+            padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+    <!-- Main Mobile-First App Container -->
+    <div class="w-full max-w-md min-h-screen bg-[#F2F2F7] relative flex flex-col shadow-2xl overflow-x-hidden">
+
+        <!-- Top Frosted Header -->
+        <header class="sticky top-0 z-30 ios-glass border-b border-gray-200/80 px-4 pt-3 pb-2.5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+                        港
+                    </div>
+                    <div>
+                        <h1 class="text-base font-bold tracking-tight text-gray-900 leading-tight">港驾预习本</h1>
+                        <p class="text-[11px] text-gray-500 leading-tight">香港新手行前防呆 · 泊车预规划</p>
+                    </div>
+                </div>
+                <span id="header-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
+                    出门前 2 分钟预习
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 px-4 pt-4 pb-28">
+
+            <!-- ==================== TAB 1: 路线防呆 ==================== -->
+            <section id="tab-route" class="space-y-4 animate-fade-in">
+                <!-- Input Card -->
+                <div class="bg-white rounded-2xl p-4 ios-card space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                            <span>🧭</span> 粘贴导航文字步骤
+                        </h2>
+                        <span class="text-[11px] text-gray-400">支持 Google / 高德 / Apple</span>
+                    </div>
+
+                    <textarea id="route-input" rows="5"
+                        class="w-full rounded-xl bg-[#F2F2F7] border border-transparent focus:border-blue-500 focus:bg-white p-3 text-sm text-gray-800 placeholder-gray-400 transition outline-none resize-none leading-relaxed"
+                        placeholder="把地图 App 里的文字路线步骤粘贴到这里...&#10;例如：&#10;1. 沿告士打道向西行驶 600米&#10;2. 靠左进入红磡海底隧道..."></textarea>
+
+                    <!-- One-click Samples -->
+                    <div class="space-y-1.5">
+                        <p class="text-[11px] font-medium text-gray-500">快速体验香港经典新手路线：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="loadSample(1)"
+                                class="text-xs px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 font-medium transition border border-blue-100">
+                                示例：北角 → 海港城 (经红隧)
+                            </button>
+                            <button onclick="loadSample(2)"
+                                class="text-xs px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 font-medium transition border border-indigo-100">
+                                示例：沙田 → 中环 IFC (经狮隧+西隧)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2.5 pt-1">
+                        <button onclick="analyzeRoute()"
+                            class="flex-1 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                            <span>🔍</span> 开始分析高危路口
+                        </button>
+                        <button onclick="clearRoute()"
+                            class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-600 font-medium text-sm transition">
+                            清空
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analysis Result Container (Hidden initially) -->
+                <div id="route-results-container" class="hidden space-y-3">
+                    <!-- Summary Banner -->
+                    <div class="bg-white rounded-2xl p-4 ios-card space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-gray-900">路书分析结果</h3>
+                            <span id="review-progress-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                已预习 0/0 个关键路口
+                            </span>
+                        </div>
+
+                        <!-- Counts Grid -->
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-gray-50 rounded-xl p-2 border border-gray-100">
+                                <div id="count-total" class="text-lg font-bold text-gray-800">0</div>
+                                <div class="text-[11px] text-gray-500">总步骤</div>
+                            </div>
+                            <div class="bg-red-50 rounded-xl p-2 border border-red-100">
+                                <div id="count-high" class="text-lg font-bold text-red-600">0</div>
+                                <div class="text-[11px] text-red-600 font-medium">🔴 高危路口</div>
+                            </div>
+                            <div class="bg-amber-50 rounded-xl p-2 border border-amber-100">
+                                <div id="count-caution" class="text-lg font-bold text-amber-600">0</div>
+                                <div class="text-[11px] text-amber-700 font-medium">🟠 注意选线</div>
+                            </div>
+                        </div>
+
+                        <!-- Filter Toggle Pill -->
+                        <div class="flex items-center justify-between pt-1 border-t border-gray-100">
+                            <span class="text-xs text-gray-500">显示模式</span>
+                            <div class="inline-flex bg-[#F2F2F7] p-1 rounded-xl">
+                                <button id="filter-key-btn" onclick="setRouteFilter(true)"
+                                    class="text-xs font-semibold px-3 py-1 rounded-lg bg-white text-gray-900 shadow-sm transition">
+                                    只看高危与注意
+                                </button>
+                                <button id="filter-all-btn" onclick="setRouteFilter(false)"
+                                    class="text-xs font-medium px-3 py-1 rounded-lg text-gray-500 transition">
+                                    显示全部步骤
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Steps List -->
+                    <div id="route-steps-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Empty State Hint -->
+                <div id="route-empty-hint" class="bg-white/70 rounded-2xl p-5 text-center border border-dashed border-gray-300 space-y-1.5">
+                    <div class="text-2xl">🛣️</div>
+                    <p class="text-xs font-semibold text-gray-700">为什么出门前要看「高危路口」？</p>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        香港隧道口与立交桥分岔极密，导航语音常有 1-2 秒延迟。提前点开街景看一眼地面箭头，能帮你省下 20 分钟绕路时间。
+                    </p>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: 泊车攻略 ==================== -->
+            <section id="tab-parking" class="hidden space-y-3.5 animate-fade-in">
+                <!-- Search & Add Header -->
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+                        <input id="parking-search" type="text" oninput="renderParkingList()"
+                            placeholder="搜商场、写字楼、区域或街道..."
+                            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white ios-card text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-blue-500/30">
+                    </div>
+                    <button onclick="openAddModal()"
+                        class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold shadow-sm whitespace-nowrap transition flex items-center gap-1">
+                        <span>＋</span> 新增
+                    </button>
+                </div>
+
+                <!-- Region Filter Pills -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5" id="region-pills">
+                    <button onclick="setRegionFilter('全部')" data-region="全部" class="region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-900 text-white whitespace-nowrap transition">全部</button>
+                    <button onclick="setRegionFilter('港岛')" data-region="港岛" class="region-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap transition">港岛</button>
+                    <button onclick="setRegionFilter('九龙')" data-region="九龙" class="region-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap transition">九龙</button>
+                    <button onclick="setRegionFilter('新界')" data-region="新界" class="region-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap transition">新界</button>
+                    <button onclick="setRegionFilter('收藏')" data-region="收藏" class="region-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap transition">⭐ 收藏/自建</button>
+                </div>
+
+                <!-- Parking Cards List -->
+                <div id="parking-list" class="space-y-3.5"></div>
+            </section>
+
+            <!-- ==================== TAB 3: 行前清单 & iPhone 联动 ==================== -->
+            <section id="tab-checklist" class="hidden space-y-4 animate-fade-in">
+                <!-- 30-Second Checklist Card -->
+                <div class="bg-white rounded-2xl p-4 ios-card space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                                <span>✅</span> 出门前 30 秒防漏清单
+                            </h2>
+                            <p class="text-[11px] text-gray-500 mt-0.5">每次发车前打勾确认，告别手忙脚乱</p>
+                        </div>
+                        <button onclick="resetChecklist()"
+                            class="text-xs text-blue-600 font-medium px-2.5 py-1 rounded-lg bg-blue-50 active:scale-95 transition">
+                            重置清单
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] font-medium text-gray-500">
+                            <span>准备进度</span>
+                            <span id="checklist-progress-text" class="text-emerald-600 font-semibold">0 / 5</span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div id="checklist-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Checklist Items -->
+                    <div id="checklist-items" class="space-y-2 pt-1"></div>
+                </div>
+
+                <!-- iPhone Tips Card -->
+                <div class="bg-white rounded-2xl p-4 ios-card space-y-3">
+                    <h2 class="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                        <span>📱</span> iPhone 专属联动技巧
+                    </h2>
+
+                    <div class="bg-[#F2F2F7] rounded-xl p-3 space-y-1.5">
+                        <p class="text-xs font-bold text-gray-800">1. 把本工具变成桌面“原生 App”</p>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            用 iPhone 自带 <strong>Safari</strong> 打开本页面 → 点击底部中间的 <strong>「分享按钮 (⬆️)」</strong> → 往下滑点击 <strong>「添加到主屏幕」</strong>。以后点桌面图标就能全屏秒开，无需再找网址。
+                        </p>
+                    </div>
+
+                    <div class="bg-[#F2F2F7] rounded-xl p-3 space-y-1.5">
+                        <p class="text-xs font-bold text-gray-800">2. 搭配 iPhone「快捷指令」一键查车位</p>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            在 iPhone「快捷指令」App 新建指令，添加动作 <strong>「打开 App → 香港出行易 (HKeMobility)」</strong>，或者设置<strong>「当连接到车载蓝牙 / CarPlay 时，自动提醒查看泊车空位」</strong>，养成上车前看一眼空位的习惯。
+                        </p>
+                    </div>
+
+                    <!-- Quick External Tools -->
+                    <div class="pt-1 space-y-2">
+                        <p class="text-xs font-semibold text-gray-700">香港车主高频官方快捷入口：</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="https://www.hkemobility.gov.hk/tc/route-search/driving" target="_blank" rel="noopener"
+                                class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-xs font-semibold active:scale-95 transition">
+                                <span>🅿️</span> 香港出行易查位
+                            </a>
+                            <a href="https://www.hketoll.gov.hk/" target="_blank" rel="noopener"
+                                class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 text-xs font-semibold active:scale-95 transition">
+                                <span>🛣️</span> 易通行 HKeToll
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom iOS Tab Bar -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 ios-glass border-t border-gray-200/80 px-2 pt-1.5 pb-safe">
+            <div class="grid grid-cols-3 gap-1">
+                <button onclick="switchTab('route')" id="nav-route"
+                    class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-blue-600 transition">
+                    <span class="text-xl leading-none mb-0.5">🧭</span>
+                    <span class="text-[11px] font-semibold">路线防呆</span>
+                </button>
+                <button onclick="switchTab('parking')" id="nav-parking"
+                    class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-400 transition">
+                    <span class="text-xl leading-none mb-0.5">🅿️</span>
+                    <span class="text-[11px] font-medium">泊车攻略</span>
+                </button>
+                <button onclick="switchTab('checklist')" id="nav-checklist"
+                    class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-400 transition">
+                    <span class="text-xl leading-none mb-0.5">✅</span>
+                    <span class="text-[11px] font-medium">行前清单</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- ==================== ADD CUSTOM PARKING MODAL ==================== -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto animate-fade-in">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                <h3 class="text-base font-bold text-gray-900">新增常用目的地停车场</h3>
+                <button onclick="closeAddModal()" class="w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+
+            <form id="add-parking-form" onsubmit="saveCustomParking(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">商场 / 写字楼名称 *</label>
+                    <input id="new-name" type="text" required placeholder="例如：置地广场 / 朗豪坊"
+                        class="w-full rounded-xl bg-[#F2F2F7] px-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">大区 *</label>
+                        <select id="new-region" class="w-full rounded-xl bg-[#F2F2F7] px-3 py-2 text-sm outline-none">
+                            <option value="港岛">港岛</option>
+                            <option value="九龙">九龙</option>
+                            <option value="新界">新界</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">具体片区 *</label>
+                        <input id="new-district" type="text" required placeholder="例如：中环 / 尖沙咀"
+                            class="w-full rounded-xl bg-[#F2F2F7] px-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">📍 停车场入口街道 *</label>
+                    <input id="new-entrance" type="text" required placeholder="例如：金融街 8 号北行入口"
+                        class="w-full rounded-xl bg-[#F2F2F7] px-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">⚠️ 走错预警 / 新手备注</label>
+                    <input id="new-trap" type="text" placeholder="例如：单行小巷容易错过，提前靠左"
+                        class="w-full rounded-xl bg-[#F2F2F7] px-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">💳 泊车优惠门槛</label>
+                    <input id="new-offer" type="text" placeholder="例如：消费满 $300 免 2 小时"
+                        class="w-full rounded-xl bg-[#F2F2F7] px-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">🎫 入闸方式</label>
+                    <input id="new-entry" type="text" placeholder="例如：拍八达通入闸 / 免触式车牌识别"
+                        class="w-full rounded-xl bg-[#F2F2F7] px-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm">取消</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm shadow-sm">保存到我的攻略</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom iOS Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-gray-900/90 text-white text-xs font-medium shadow-lg backdrop-blur-md transition-opacity">
+        提示信息
+    </div>
+
+    <script>
+        // ==================== DATA & STATE ====================
+
+        const SAMPLE_ROUTES = {
+            1: `1. 从北角英皇道向西行驶 800米
+2. 沿东区走廊进入告士打道西行 1.2公里
+3. 靠左进入红磡海底隧道（往九龙方向）
+4. 出红隧后沿康庄道行驶 200米，靠左进入梳士巴利道支路（往尖沙咀）
+5. 沿梳士巴利道直行 900米
+6. 150米后右转进入广东道（单行北行）
+7. 沿广东道行驶 180米，靠左驶入海港城/海运大厦停车场入口`,
+            2: `1. 从沙田乡事会路出发，进入大埔公路沙田段
+2. 靠左驶入狮子山隧道（往九龙方向）
+3. 出狮隧后沿窝打老道天桥行驶 2.1公里
+4. 靠右进入公主道交汇处，转往西区海底隧道方向
+5. 驶入西区海底隧道（往港岛/中环方向）
+6. 出西隧后 200米靠左进入干诺道中天桥（往中环）
+7. 从民宝街/金融街出口下桥，150米后在民耀街回旋处第二个出口驶出
+8. 靠左进入国际金融中心 IFC 二期停车场入口`
+        };
+
+        const DEFAULT_PARKING_DATA = [
+            {
+                id: 'harbour-city',
+                name: '海港城 Harbour City',
+                region: '九龙',
+                district: '尖沙咀',
+                entrance: '广东道北行（海运大厦 / 港威大厦入口）',
+                trap: '广东道为单行道且周末极度拥堵！若错过海运大厦或港威入口，必须绕九龙公园径与梳士巴利道一大圈（耗时 15-20 分钟）。',
+                offer: '平日消费满 $100 免 1 小时（上限 5 小时）；周末及公众假期满 $200 免 1 小时。',
+                entryRule: '⚠️ 必须拍八达通或 Visa/Mastercard 入闸，并保留单据换领',
+                noviceTip: '港威大厦停车场通道较窄，新手建议优先停「海运大厦」露天或有盖车位。',
+                searchQuery: '海港城海运大厦停车场入口 广东道 香港'
+            },
+            {
+                id: 'times-square',
+                name: '时代广场 Times Square',
+                region: '港岛',
+                district: '铜锣湾',
+                entrance: '坚拿道东 / 霎东街转入',
+                trap: '入口藏在铜锣湾单行小巷内，极易在坚拿道天桥底走错线！错过入口需绕鹅颈桥底重新排队。',
+                offer: '消费满 $200 免 1 小时、满 $400 免 2 小时（需登记成为会员）。',
+                entryRule: '⚠️ 拍八达通/信用卡入闸，出闸前务必在礼宾部办理免费泊车',
+                noviceTip: '著名螺旋斜坡较窄且有弯位，下坡时请贴中线慢行，注意轮毂刮蹭。',
+                searchQuery: '时代广场停车场入口 霎东街 香港'
+            },
+            {
+                id: 'ifc-mall',
+                name: '国际金融中心 IFC',
+                region: '港岛',
+                district: '中环',
+                entrance: '金融街 8 号 / 民祥街（分一期及二期）',
+                trap: '从干诺道中天桥落桥时车道分岔极多，务必提前靠左看清「金融街 / IFC」路牌，否则会直接开进中环湾仔绕道。',
+                offer: '消费满 $300 免 3 小时（中环极高性价比），支持电子消费单据。',
+                entryRule: '💳 拍八达通或非接触式信用卡入闸（支持免触式）',
+                noviceTip: '停车场空间宽敞、指示清晰，对新手非常友好，注意记清停在一期还是二期。',
+                searchQuery: '国际金融中心二期停车场入口 金融街 香港'
+            },
+            {
+                id: 'pacific-place',
+                name: '太古广场 Pacific Place',
+                region: '港岛',
+                district: '金钟',
+                entrance: '金钟道转入法院道 / 正义道',
+                trap: '从金钟道东行切入法院道距离较短，且常有巴士并线，建议提前 300 米靠左线行驶。',
+                offer: '消费满 $500 免 3 小时（above 会员可享额外优惠）。',
+                entryRule: '📱 建议提前下载 Pacific Place App 绑定车牌，拍八达通/免触式入闸',
+                noviceTip: '车位宽阔好停，礼宾部换领流程顺畅，是港岛新手首选商场之一。',
+                searchQuery: '太古广场停车场入口 法院道 香港'
+            },
+            {
+                id: 'cityplaza',
+                name: '太古城中心 Cityplaza',
+                region: '港岛',
+                district: '太古',
+                entrance: '太古湾道 / 太古城道（地库及多座入口）',
+                trap: '从东区走廊下太古城出口后分岔多，周末太古城道易排队，建议看清「太古城中心地库」指示牌。',
+                offer: '平日消费满 $200 免 2 小时；周末满 $400 免 2 小时（LIVE+ 会员）。',
+                entryRule: '📱 建议安装 TAIKOO+ App，支持八达通及免触式车牌识别',
+                noviceTip: '地库车位充足且宽敞，非常推荐新手作为港岛东练手与购物目的地。',
+                searchQuery: '太古城中心停车场入口 太古湾道 香港'
+            },
+            {
+                id: 'langham-place',
+                name: '朗豪坊 Langham Place',
+                region: '九龙',
+                district: '旺角',
+                entrance: '上海街北行（需从亚皆老街或咸美顿街切入）',
+                trap: '上海街为单行道且旺角人车争路严重！切勿直接导航到朗豪坊正门（亚皆老街无法直接进场）。',
+                offer: 'LP CLUB 会员消费满 $200 免 1 小时、满 $400 免 2 小时。',
+                entryRule: '💳 拍八达通或信用卡入闸，出闸前于 4 楼礼宾部换领',
+                noviceTip: '旺角行人极多，转入上海街时务必礼让行人；场内斜坡略陡但视野尚可。',
+                searchQuery: '朗豪坊停车场入口 上海街 香港'
+            },
+            {
+                id: 'elements',
+                name: '圆方 ELEMENTS',
+                region: '九龙',
+                district: '九龙站',
+                entrance: '雅翔道 / 柯士甸道西（分金/木/水/火/土区）',
+                trap: '九龙站周边立交与环岛复杂，入口分南北两侧，错过雅翔道入口要绕柯士甸道西一大圈。',
+                offer: '消费满 $400 免 2 小时；周末及假期满 $400 免 1-2 小时（视时段）。',
+                entryRule: '⚠️ 必须使用八达通或指定信用卡拍卡入闸',
+                noviceTip: '场内极大且按五行分区，停好车务必拍一张柱子编号照片，否则极易找不到车！',
+                searchQuery: '圆方停车场入口 雅翔道 香港'
+            },
+            {
+                id: 'k11-musea',
+                name: 'K11 MUSEA',
+                region: '九龙',
+                district: '尖沙咀',
+                entrance: '梳士巴利道西行转入（近星光大道）',
+                trap: '梳士巴利道车速较快，入口在左侧，若错过需绕尖沙咀东或弥敦道掉头，耗时较长。',
+                offer: 'KLUB 11 会员消费满 $300 免 1 小时、满 $600 免 2 小时（视会员等级）。',
+                entryRule: '📱 强烈建议先装 K11 HK App 绑定车牌，支持免触式入闸与积分扣减',
+                noviceTip: '地库设计现代、灯光偏暗但车位宽敞，B3/B4 层通常较容易找到空位。',
+                searchQuery: 'K11 MUSEA 停车场入口 梳士巴利道 香港'
+            },
+            {
+                id: 'lee-gardens',
+                name: '利园一期 / 二期 Lee Gardens',
+                region: '港岛',
+                district: '铜锣湾',
+                entrance: '希慎道 / 恩平道 / 新宁道',
+                trap: '铜锣湾单行网极其复杂！一期入口在希慎道，二期入口在新宁道，务必提前看清要去哪一期。',
+                offer: '消费满 $300 免 2 小时、满 $600 免 3 小时（Lee Gardens Club）。',
+                entryRule: '📱 建议装 Lee Gardens App，支持八达通及信用卡免触式入闸',
+                noviceTip: '相比时代广场，利园一/二期通道略好走，但路面转入时要小心铜锣湾密集的小巴。',
+                searchQuery: '利园一期停车场入口 希慎道 香港'
+            },
+            {
+                id: 'new-town-plaza',
+                name: '新城市广场 New Town Plaza',
+                region: '新界',
+                district: '沙田',
+                entrance: '沙田正街（分一期及三期入口）',
+                trap: '周末下午沙田正街排队极长！如果一期爆满，可迅速改走三期或旁边的 HomeSquare 停车场。',
+                offer: 'The Point 会员消费满 $200 免 1 小时、满 $400 免 2 小时。',
+                entryRule: '📱 必装 The Point App 绑定车牌，入闸自动识别，离场直接 App 内扣免泊',
+                noviceTip: '车位规整，但周末车流量大，建议出门前务必先看香港出行易的实时空位数。',
+                searchQuery: '新城市广场一期停车场入口 沙田正街 香港'
+            },
+            {
+                id: 'airside',
+                name: 'AIRSIDE 启德',
+                region: '九龙',
+                district: '启德',
+                entrance: '协调道 2 号',
+                trap: '启德新区路牌较新，从太子道东转入协调道时注意看清地面箭头，避免误入启德隧道方向。',
+                offer: 'NF Touch 会员消费满 $200 免 1 小时、满 $400 免 2 小时。',
+                entryRule: '📱 建议装 NF Touch App 绑定车牌，全自动免触式车牌识别入闸',
+                noviceTip: '🌟 极度推荐新手！新式大型停车场，通道超宽、全自动寻车系统、充电桩极多。',
+                searchQuery: 'AIRSIDE 停车场入口 协调道 香港'
+            },
+            {
+                id: 'apm-kwun-tong',
+                name: '观塘 APM / 创纪之城五期',
+                region: '九龙',
+                district: '观塘',
+                entrance: '巧明街 / 观塘道支路转入',
+                trap: '观塘回旋处与观塘道常年塞车，切入巧明街时货车与小巴多，需提前靠左并保持耐心。',
+                offer: 'The Point 会员消费满 $200 免 1 小时、满 $400 免 2 小时。',
+                entryRule: '📱 必装 The Point App 绑定车牌免触式入闸，或拍八达通入闸',
+                noviceTip: '场内指示清晰，但上下班高峰期出闸汇入巧明街较慢，建议错峰离场。',
+                searchQuery: 'apm 停车场入口 巧明街 观塘 香港'
+            }
+        ];
+
+        const CHECKLIST_ITEMS = [
+            { id: 'c1', text: '确认导航终点设的是「停车场入口街道」而非商场大门' },
+            { id: 'c2', text: '确认高危路口已看街景，记住分岔口靠左还是靠右' },
+            { id: 'c3', text: '实体八达通 / 信用卡放在伸手可及处（防止入闸手忙脚乱）' },
+            { id: 'c4', text: '检查易通行 (HKeToll) 账户及商场 App 车牌绑定状态' },
+            { id: 'c5', text: '出门前已点开《香港出行易》确认目的地有空位（并备好备选场）' }
+        ];
+
+        // App State
+        let parsedSteps = [];
+        let showOnlyKeySteps = true;
+        let currentRegion = '全部';
+        let favorites = JSON.parse(localStorage.getItem('hkdrive_favs') || '[]');
+        let customParkings = JSON.parse(localStorage.getItem('hkdrive_custom_parkings') || '[]');
+        let checklistState = JSON.parse(localStorage.getItem('hkdrive_checklist') || '{}');
+
+        // ==================== TAB NAVIGATION ====================
+        function switchTab(tabName) {
+            ['route', 'parking', 'checklist'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    btn.classList.remove('text-gray-400');
+                    btn.classList.add('text-blue-600');
+                    btn.querySelector('span:last-child').classList.add('font-semibold');
+                } else {
+                    btn.classList.add('text-gray-400');
+                    btn.classList.remove('text-blue-600');
+                    btn.querySelector('span:last-child').classList.remove('font-semibold');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        // ==================== TAB 1: ROUTE ANALYZER ====================
+        function loadSample(num) {
+            document.getElementById('route-input').value = SAMPLE_ROUTES[num];
+            analyzeRoute();
+            showToast('已载入示例路线并完成分析');
+        }
+
+        function clearRoute() {
+            document.getElementById('route-input').value = '';
+            parsedSteps = [];
+            document.getElementById('route-results-container').classList.add('hidden');
+            document.getElementById('route-empty-hint').classList.remove('hidden');
+        }
+
+        function extractRoadName(text) {
+            // Try to extract Hong Kong road/tunnel/mall names for accurate Google Maps / Street View lookup
+            const patterns = [
+                /([\u4e00-\u9fa5A-Za-z0-9]{2,12}(?:隧道|天桥|天橋|回旋处|迴旋處|交汇处|交匯處|绕道|繞道|公路|走廊|大道|道|街|路|桥|橋|广场|廣場|中心|大厦|大廈|停车场|停車場))/,
+                /(红隧|紅隧|西隧|东隧|東隧|狮隧|獅隧|海港城|时代广场|時代廣場|朗豪坊|太古广场|太古廣場|圆方|圓方|IFC|K11|AIRSIDE)/i
+            ];
+            for (const p of patterns) {
+                const match = text.match(p);
+                if (match) return match[1];
+            }
+            // Fallback: clean first 12 chars
+            return text.replace(/^\d+[\.、\s]+/, '').slice(0, 14);
+        }
+
+        function analyzeStep(rawText) {
+            const text = rawText.trim();
+            const tips = [];
+            let level = 'normal'; // 'high' | 'caution' | 'normal'
+
+            // High Risk Regexes
+            const isTunnel = /(隧道|红隧|紅隧|西隧|东隧|東隧|狮隧|獅隧|绕道|繞道|tunnel)/i.test(text);
+            const isRoundabout = /(回旋处|迴旋處|环岛|環島|roundabout)/i.test(text);
+            const isFlyoverOrMajor = /(天桥|天橋|立交|交汇处|交匯處|干诺道|干諾道|告士打道|公主道|康庄道|康莊道|窝打老道|窩打老道|支路|出口|exit|下桥|落桥)/i.test(text);
+            const isUTurn = /(掉头|調頭|u-turn|u turn)/i.test(text);
+            const isShortTurn = /(?:[1-9]\d|1\d\d|2[0-4]\d|250)\s*(?:米|m\b)/i.test(text) && /(转|轉|靠左|靠右|进入|進入|驶入|駛入|turn|keep|exit)/i.test(text);
+
+            // Caution Regexes
+            const isLane = /(靠左|靠右|keep left|keep right|并线|併線|切线|切線|车道|車道|lane|单行|單行)/i.test(text);
+            const isTurn = /(左转|右转|左轉|右轉|turn left|turn right|稍向左|稍向右)/i.test(text);
+
+            if (isTunnel || isRoundabout || isFlyoverOrMajor || isUTurn || isShortTurn) {
+                level = 'high';
+                if (isTunnel) tips.push('隧道/绕道口切忌临近双白实线硬切，提前按地面箭头选好车道。');
+                if (isRoundabout) tips.push('回旋处牢记「让右原则」：进圈前必看右边来车，新手走外圈更稳妥。');
+                if (isFlyoverOrMajor) tips.push('高架/立交分岔密集且 GPS 易延迟，建议点下方按钮提前看街景认路牌。');
+                if (isShortTurn) tips.push('短距离连续动作（≤250米）：上一弯转完立刻保持目标车道，切勿加速抢道。');
+                if (isUTurn) tips.push('掉头位需留意对向车速与单行指示，确认安全再慢速回正。');
+            } else if (isLane || isTurn) {
+                level = 'caution';
+                if (isLane) tips.push('提前 200-300 米看清地面箭头完成变道，避免临近路口被实线卡死。');
+                if (isTurn) tips.push('香港多单行道与斑马线，转弯前减速观察行人及右侧来车。');
+            }
+
+            return {
+                text,
+                level,
+                tips,
+                roadName: extractRoadName(text),
+                reviewed: false
+            };
+        }
+
+        function analyzeRoute() {
+            const input = document.getElementById('route-input').value.trim();
+            if (!input) {
+                showToast('请先粘贴路线步骤，或点击上方示例体验');
+                return;
+            }
+
+            const lines = input
+                .split(/\r?\n/)
+                .map(line => line.replace(/^[\d一二三四五六七八九十]+[\.、\)\s]+/, '').trim())
+                .filter(line => line.length > 1);
+
+            if (lines.length === 0) {
+                showToast('未识别到有效路线步骤');
+                return;
+            }
+
+            parsedSteps = lines.map((line, idx) => ({
+                id: idx,
+                stepNum: idx + 1,
+                ...analyzeStep(line)
+            }));
+
+            document.getElementById('route-empty-hint').classList.add('hidden');
+            document.getElementById('route-results-container').classList.remove('hidden');
+            renderRouteResults();
+        }
+
+        function setRouteFilter(onlyKey) {
+            showOnlyKeySteps = onlyKey;
+            const keyBtn = document.getElementById('filter-key-btn');
+            const allBtn = document.getElementById('filter-all-btn');
+            if (onlyKey) {
+                keyBtn.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-white text-gray-900 shadow-sm transition';
+                allBtn.className = 'text-xs font-medium px-3 py-1 rounded-lg text-gray-500 transition';
+            } else {
+                allBtn.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-white text-gray-900 shadow-sm transition';
+                keyBtn.className = 'text-xs font-medium px-3 py-1 rounded-lg text-gray-500 transition';
+            }
+            renderRouteResults();
+        }
+
+        function toggleStepReviewed(stepId) {
+            const step = parsedSteps.find(s => s.id === stepId);
+            if (step) {
+                step.reviewed = !step.reviewed;
+                renderRouteResults();
+            }
+        }
+
+        function renderRouteResults() {
+            const highCount = parsedSteps.filter(s => s.level === 'high').length;
+            const cautionCount = parsedSteps.filter(s => s.level === 'caution').length;
+            const keySteps = parsedSteps.filter(s => s.level !== 'normal');
+            const reviewedKeyCount = keySteps.filter(s => s.reviewed).length;
+
+            document.getElementById('count-total').textContent = parsedSteps.length;
+            document.getElementById('count-high').textContent = highCount;
+            document.getElementById('count-caution').textContent = cautionCount;
+            document.getElementById('review-progress-badge').textContent = `已预习 ${reviewedKeyCount}/${keySteps.length} 个关键路口`;
+
+            const listEl = document.getElementById('route-steps-list');
+            const displaySteps = showOnlyKeySteps ? keySteps : parsedSteps;
+
+            if (displaySteps.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-5 text-center ios-card">
+                        <p class="text-sm font-semibold text-emerald-700">🎉 本路线未检测到高危复杂路口</p>
+                        <p class="text-xs text-gray-500 mt-1">可点击上方「显示全部步骤」查看常规路段。</p>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = displaySteps.map(step => {
+                const badgeMap = {
+                    high: '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700">🔴 高危 · 建议看街景</span>',
+                    caution: '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">🟠 注意 · 提前选线</span>',
+                    normal: '<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">🟢 常规路段</span>'
+                };
+                const borderClass = step.reviewed
+                    ? 'border-emerald-200 bg-emerald-50/40'
+                    : (step.level === 'high' ? 'border-red-200 bg-white' : (step.level === 'caution' ? 'border-amber-200 bg-white' : 'border-gray-100 bg-white'));
+
+                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('香港 ' + step.roadName)}`;
+
+                return `
+                    <div class="rounded-2xl p-3.5 border ${borderClass} ios-card transition space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-bold text-gray-400">#${step.stepNum}</span>
+                                ${badgeMap[step.level]}
+                            </div>
+                            <button onclick="toggleStepReviewed(${step.id})"
+                                class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition active:scale-95 ${step.reviewed ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">
+                                <span>${step.reviewed ? '✓ 已预习' : '○ 标记预习'}</span>
+                            </button>
+                        </div>
+
+                        <p class="text-sm font-medium leading-relaxed ${step.reviewed ? 'line-through text-gray-400' : 'text-gray-900'}">
+                            ${escapeHtml(step.text)}
+                        </p>
+
+                        ${step.tips.length > 0 ? `
+                            <div class="rounded-xl p-2.5 text-xs leading-relaxed ${step.level === 'high' ? 'bg-red-50/80 text-red-900' : 'bg-amber-50/80 text-amber-900'}">
+                                <span class="font-bold">💡 新手防呆提示：</span>${step.tips.join(' ')}
+                            </div>
+                        ` : ''}
+
+                        <div class="flex items-center justify-between pt-1 border-t border-gray-100/80">
+                            <span class="text-[11px] text-gray-500 truncate max-w-[55%]">📍 关键词：${escapeHtml(step.roadName)}</span>
+                            <a href="${mapsUrl}" target="_blank" rel="noopener"
+                                class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                                <span>👀</span> 看街景 / 地图
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== TAB 2: PARKING GUIDE ====================
+        function setRegionFilter(region) {
+            currentRegion = region;
+            document.querySelectorAll('.region-pill').forEach(btn => {
+                if (btn.dataset.region === region) {
+                    btn.className = 'region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-900 text-white whitespace-nowrap transition';
+                } else {
+                    btn.className = 'region-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap transition';
+                }
+            });
+            renderParkingList();
+        }
+
+        function toggleFavorite(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(f => f !== id);
+                showToast('已取消收藏');
+            } else {
+                favorites.push(id);
+                showToast('已加入收藏');
+            }
+            localStorage.setItem('hkdrive_favs', JSON.stringify(favorites));
+            renderParkingList();
+        }
+
+        function deleteCustomParking(id) {
+            customParkings = customParkings.filter(p => p.id !== id);
+            localStorage.setItem('hkdrive_custom_parkings', JSON.stringify(customParkings));
+            showToast('已删除自定义目的地');
+            renderParkingList();
+        }
+
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('add-parking-form').reset();
+        }
+
+        function saveCustomParking(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-name').value.trim();
+            const region = document.getElementById('new-region').value;
+            const district = document.getElementById('new-district').value.trim();
+            const entrance = document.getElementById('new-entrance').value.trim();
+            const trap = document.getElementById('new-trap').value.trim() || '出发前建议先在地图确认入口单行方向。';
+            const offer = document.getElementById('new-offer').value.trim() || '请查阅商场礼宾部最新泊车优惠。';
+            const entryRule = document.getElementById('new-entry').value.trim() || '八达通 / 信用卡入闸';
+
+            const newItem = {
+                id: 'custom-' + Date.now(),
+                name,
+                region,
+                district,
+                entrance,
+                trap,
+                offer,
+                entryRule,
+                noviceTip: '个人自建常用目的地。',
+                searchQuery: `${name} 停车场入口 ${entrance} 香港`,
+                isCustom: true
+            };
+
+            customParkings.unshift(newItem);
+            localStorage.setItem('hkdrive_custom_parkings', JSON.stringify(customParkings));
+            closeAddModal();
+            setRegionFilter('全部');
+            showToast('已成功添加常用目的地');
+        }
+
+        function renderParkingList() {
+            const query = document.getElementById('parking-search').value.trim().toLowerCase();
+            const allData = [...customParkings, ...DEFAULT_PARKING_DATA];
+
+            const filtered = allData.filter(item => {
+                const matchRegion =
+                    currentRegion === '全部' ? true :
+                    currentRegion === '收藏' ? (favorites.includes(item.id) || item.isCustom) :
+                    item.region === currentRegion;
+
+                const matchQuery = !query ||
+                    item.name.toLowerCase().includes(query) ||
+                    item.district.toLowerCase().includes(query) ||
+                    item.entrance.toLowerCase().includes(query) ||
+                    item.region.toLowerCase().includes(query);
+
+                return matchRegion && matchQuery;
+            });
+
+            const container = document.getElementById('parking-list');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-6 text-center ios-card space-y-2">
+                        <div class="text-2xl">🅿️</div>
+                        <p class="text-sm font-semibold text-gray-700">没有找到匹配的停车场</p>
+                        <p class="text-xs text-gray-500">你可以点击右上角「＋ 新增」添加自己的常用写字楼或商场。</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isFav = favorites.includes(item.id);
+                const appleMapsUrl = `http://maps.apple.com/?q=${encodeURIComponent(item.searchQuery)}`;
+                const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.searchQuery)}`;
+
+                return `
+                    <article class="bg-white rounded-2xl p-4 ios-card space-y-3">
+                        <!-- Header -->
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h3 class="text-base font-bold text-gray-900">${escapeHtml(item.name)}</h3>
+                                    ${item.isCustom ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">自建</span>' : ''}
+                                </div>
+                                <span class="text-xs text-gray-500">${escapeHtml(item.region)} · ${escapeHtml(item.district)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${item.isCustom ? `<button onclick="deleteCustomParking('${item.id}')" class="text-xs text-red-500 px-2 py-1 rounded-lg bg-red-50">删除</button>` : ''}
+                                <button onclick="toggleFavorite('${item.id}')" class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-base active:scale-90 transition" aria-label="收藏">
+                                    ${isFav ? '⭐' : '☆'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Priority 1: Entrance Street & Trap Warning -->
+                        <div class="bg-red-50/70 border border-red-100 rounded-xl p-3 space-y-1.5">
+                            <div class="text-xs font-bold text-red-800 flex items-start gap-1">
+                                <span>📍</span>
+                                <span>入口街道：${escapeHtml(item.entrance)}</span>
+                            </div>
+                            <p class="text-xs text-red-900/90 leading-relaxed">
+                                <strong>走错预警：</strong>${escapeHtml(item.trap)}
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <a href="${appleMapsUrl}" target="_blank" rel="noopener"
+                                    class="text-center py-1.5 px-2 rounded-lg bg-gray-900 text-white text-[11px] font-semibold active:scale-95 transition">
+                                     Apple 地图导航入口
+                                </a>
+                                <a href="${googleMapsUrl}" target="_blank" rel="noopener"
+                                    class="text-center py-1.5 px-2 rounded-lg bg-blue-600 text-white text-[11px] font-semibold active:scale-95 transition">
+                                    G Google 地图导航入口
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Priority 2: Real-time Vacancy Shortcuts -->
+                        <div class="space-y-1.5">
+                            <div class="text-[11px] font-bold text-gray-500">🅿️ 实时空位与时租快捷查询</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <a href="https://www.hkemobility.gov.hk/tc/route-search/driving" target="_blank" rel="noopener"
+                                    class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 active:scale-95 transition">
+                                    香港出行易 (HKeMobility) ↗
+                                </a>
+                                <a href="https://hkfreeparking.com/" target="_blank" rel="noopener"
+                                    class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 active:scale-95 transition">
+                                    HKFreeParking 查优惠 ↗
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Priority 3: Offers & Entry Rules -->
+                        <div class="bg-[#F2F2F7] rounded-xl p-3 space-y-1.5 text-xs">
+                            <div class="text-gray-800 leading-relaxed">
+                                <span class="font-bold">💳 泊车优惠：</span>${escapeHtml(item.offer)}
+                            </div>
+                            <div class="text-amber-800 font-semibold leading-relaxed">
+                                ${escapeHtml(item.entryRule)}
+                            </div>
+                            ${item.noviceTip ? `<div class="text-gray-500 text-[11px] pt-1 border-t border-gray-200/80">💡 ${escapeHtml(item.noviceTip)}</div>` : ''}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==================== TAB 3: CHECKLIST ====================
+        function renderChecklist() {
+            const container = document.getElementById('checklist-items');
+            let checkedCount = 0;
+
+            container.innerHTML = CHECKLIST_ITEMS.map(item => {
+                const isChecked = !!checklistState[item.id];
+                if (isChecked) checkedCount++;
+
+                return `
+                    <label onclick="toggleChecklistItem('${item.id}')"
+                        class="flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ${isChecked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-[#F2F2F7]/70 border-transparent'}">
+                        <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 transition ${isChecked ? 'bg-emerald-500 text-white' : 'bg-white border-2 border-gray-300'}">
+                            ${isChecked ? '<span class="text-xs font-bold">✓</span>' : ''}
+                        </div>
+                        <span class="text-xs leading-relaxed ${isChecked ? 'line-through text-gray-400' : 'text-gray-800 font-medium'}">
+                            ${item.text}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+
+            const pct = Math.round((checkedCount / CHECKLIST_ITEMS.length) * 100);
+            document.getElementById('checklist-progress-text').textContent = `${checkedCount} / ${CHECKLIST_ITEMS.length}`;
+            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+        }
+
+        function toggleChecklistItem(id) {
+            checklistState[id] = !checklistState[id];
+            localStorage.setItem('hkdrive_checklist', JSON.stringify(checklistState));
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            checklistState = {};
+            localStorage.setItem('hkdrive_checklist', JSON.stringify(checklistState));
+            renderChecklist();
+            showToast('行前清单已重置');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            renderParkingList();
+            renderChecklist();
+        };
+    </script>
+</body>
+</html>
